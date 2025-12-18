@@ -5,7 +5,18 @@ import { resolve } from "path";
 import { z } from "zod";
 
 async function download() {
+  const skipModels = new Set(
+    env.SKIP_MODEL_DOWNLOADS.split(",")
+      .map((name) => name.trim())
+      .filter(Boolean)
+  );
+
   for (const modelName of Object.values(openSourceModels.Values)) {
+    if (skipModels.has(modelName)) {
+      console.log("Skipping entire model", modelName);
+      continue;
+    }
+
     const [orgId, modelId] = z
       .tuple([z.string(), z.string()])
       .parse(modelName.split("/"));
